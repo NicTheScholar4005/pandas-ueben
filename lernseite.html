@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INF-Prüfung Pandas</title>
+<meta name="claude:search" content="Lernhilfe für eine Schulprüfung in Informatik zu Python und pandas in Jupyter Notebooks. Mit Lernpfad von Note 1 bis 6, Notenrechner, Jupyter-Anleitung, Code-Mustern, typischen Fallen, Datensatz-Steckbriefen, Befehlsfinder, Abfragekarten, Lückentext, Fehler-Doktor und Quiz. Gestaltet wie ein heller Spickzettel mit Codeblöcken.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, calm and dense, clear working parts
+   IDEA the teacher's Befehlsliste turned into a stepped study path: a cheat sheet you climb
+   PICTURE a staircase from note 1 to 6, each step one module, clickable
+   COLOUR ice ground, deep ink, hot pink for the one thing that matters; code on ink
+   TYPE Space Grotesk headings, Inter text, JetBrains Mono code
+   LAYOUT title across the top, staircase full width beneath; sections as full-width bands, two columns where they fit */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--sf:light-dark(#ffffff,#0b3342);--mut:light-dark(#3d5a66,#9fc3cf);--line:light-dark(#b9dbe6,#1c4a5a);--pk:#ff2e7e;--pks:light-dark(#ffe1ec,#4a1430);--cd:#06222e;--cdi:#e6f6fb;--ok:light-dark(#0b7a4b,#5fe0a6);--no:light-dark(#c0123c,#ff7096)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--sf);border:1px solid var(--line);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+pre{position:relative;background:var(--cd);color:var(--cdi);border-radius:8px;padding:14px 16px;margin:8px 0 14px;overflow-x:auto;line-height:1.5}
+pre code{background:none;border:0;padding:0;color:inherit}
+.cp{position:absolute;top:6px;right:6px;font:600 13px Inter,sans-serif;background:#123e4d;color:#dff1f7;border:0;border-radius:5px;padding:6px 10px;cursor:pointer;min-height:32px}
+.cp:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+a{color:inherit}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 32px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.mut{color:var(--mut)}
+.pk{color:var(--pk);font-weight:700}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font:600 12px Inter,sans-serif;color:var(--mut)}.stack td:empty{display:none}#ft td:first-child{white-space:normal}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;font:600 14px Inter,sans-serif;padding:8px 12px;border-radius:6px;white-space:nowrap}
+.nav a:hover{background:color-mix(in srgb,var(--bg) 18%,transparent)}
+@media(max-width:899px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Abschnitte">
+<a href="#pfad">Lernpfad</a><a href="#pruefung">Die Prüfung</a><a href="#plan">Lernplan</a><a href="#jupyter">Jupyter</a><a href="#python">Python</a><a href="#series">Series</a><a href="#df1">DataFrames I</a><a href="#df2">Filtern</a><a href="#daten">Datensätze</a><a href="#fehler">Fehler-Doktor</a><a href="#finder">Befehlsfinder</a><a href="#karten">Abfragekarten</a><a href="#luecken">Lückentext</a><a href="#quiz">Quiz</a>
+</nav>
+
+<style>
+.hero{padding-bottom:12px}
+.lead{font-size:18px;max-width:68ch;margin:0 0 6px}
+.stairs{display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:6px;align-items:end;height:min(46vw,360px);min-height:280px;margin-top:22px}
+.axis{height:100%;display:flex;flex-direction:column;justify-content:space-between;font:700 15px "Space Grotesk",sans-serif;color:var(--mut);text-align:right;padding:4px 6px 6px 0}
+.st{position:relative;display:flex;flex-direction:column;justify-content:flex-start;text-decoration:none;color:#fff;border-radius:8px 8px 0 0;padding:10px 10px 8px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));box-shadow:inset 0 3px 0 rgba(255,255,255,.35);transition:transform .2s}
+.st:hover{transform:translateY(-4px)}
+.st b{font:700 clamp(14px,1.6vw,18px)/1.1 "Space Grotesk",sans-serif}
+.st span{font-size:13px;line-height:1.3;opacity:.92;margin-top:4px}
+.st i{position:absolute;bottom:8px;left:10px;font:700 clamp(22px,3vw,34px) "Space Grotesk",sans-serif;font-style:normal;opacity:.5}
+.st.goal{--c:var(--pk)}
+@media(max-width:600px){.stairs{grid-template-columns:1fr;height:auto;min-height:0;gap:6px}.axis{display:none}.st{height:auto!important;width:var(--w);min-height:58px;border-radius:0 8px 8px 0;padding-right:44px}.st i{bottom:auto;top:12px;left:auto;right:10px}}
+</style>
+<header class="band hero" id="pfad"><div class="in">
+<h1>INF-Prüfung Pandas: in sechs Stufen von 1 auf 6</h1>
+<p class="lead">Die Prüfung zählt <span class="pk">70 %</span> deiner Note. Geprüft wird, was in den Notebooks 02 bis 05 und auf der Befehlsliste steht, geschrieben in Jupyter. Steig auf der Stufe ein, auf der du unsicher wirst, und arbeite dich nach rechts.</p>
+<p class="mut" style="margin:0">Dazu gehören das Übungsnotebook <code>06_Pruefungstraining.ipynb</code> (90 Aufgaben in sechs Teilen à 15 und zwei Probeprüfungen, mit <code>pruefe()</code>, gestuften <code>tipp()</code>s und <code>fortschritt()</code>) und das Handbuch als PDF. Unterwegs: <a href="handy.html"><b>Handy-App «Pandas üben»</b></a> mit allen Aufgaben, Python direkt im Browser.</p>
+<div class="stairs" role="list">
+<div class="axis" aria-hidden="true"><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+<a role="listitem" class="st" href="#jupyter" style="--c:#2a6f86;height:30%;--w:55%"><b>Jupyter</b><span>Zellen, Modi, Kernel</span><i>1</i></a>
+<a role="listitem" class="st" href="#python" style="--c:#1f5c70;height:44%;--w:64%"><b>Python</b><span>Variablen bis Schleifen</span><i>2</i></a>
+<a role="listitem" class="st" href="#series" style="--c:#174b5c;height:58%;--w:73%"><b>Series</b><span>Liste, Dict, loc, iloc</span><i>3</i></a>
+<a role="listitem" class="st" href="#df1" style="--c:#103c4a;height:72%;--w:82%"><b>DataFrames I</b><span>einlesen, wählen, sortieren</span><i>4</i></a>
+<a role="listitem" class="st" href="#df2" style="--c:#0a2f3b;height:86%;--w:91%"><b>Filtern</b><span>&amp; | isin between loc</span><i>5</i></a>
+<a role="listitem" class="st goal" href="#quiz" style="height:100%;--w:100%"><b>Probeprüfung</b><span>30 Min. unter Echtbedingungen</span><i>6</i></a>
+</div>
+</div></header>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:18px 0 26px}
+.fact{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.fact strong{display:block;font:700 26px "Space Grotesk",sans-serif;color:var(--pk)}
+.tag{display:inline-block;font:600 13px Inter;padding:2px 8px;border-radius:99px;background:var(--pks);color:var(--ink);margin-bottom:6px}
+ul.tight{margin:6px 0 0;padding-left:20px}ul.tight li{margin:4px 0}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.calc label{display:block;font-weight:600;margin:10px 0 2px}
+.calc input[type=range]{width:100%;accent-color:var(--pk);height:32px}
+.big{font:700 clamp(48px,8vw,80px)/1 "Space Grotesk",sans-serif;color:var(--pk)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.calc{grid-template-columns:1fr}table{font-size:14px}}
+</style>
+<section class="band" id="pruefung" style="background:var(--sf)"><div class="in">
+<h2>Was die Prüfung verlangt</h2>
+<div class="facts">
+<div class="fact"><strong>70 %</strong>der Semesternote. Die Modulaufgaben (Notebooks 01 bis 05) zählen 30 %.</div>
+<div class="fact"><strong>Befehlsliste</strong>ist als «Prüfungshilfe» beschriftet. Alles darauf ist prüfungsrelevant, mehr kaum.</div>
+<div class="fact"><strong>Jupyter</strong>Du schreibst Code in Antwortzellen, wie in den Notebooks 03 bis 05.</div>
+<div class="fact"><strong>Kriterien</strong>Jeder Punkt hängt an einem einzeln geprüften Kriterium. Teilpunkte sind die Regel.</div>
+</div>
+<div class="g2">
+<div>
+<span class="tag">Gesichert aus den Unterlagen</span>
+<h3>So arbeitet dein Lehrer</h3>
+<ul class="tight">
+<li>Jedes Thema läuft gleich ab: <b>kurze Erklärung → grünes Beispiel → rotes ausgearbeitetes Beispiel → blauer Auftrag</b>. Aufträge sind fast immer eine <b>Übertragung</b> eines Beispiels auf neue Daten.</li>
+<li>Ergebnisse müssen in einer <b>genau benannten Variable</b> stehen (<code>antwort6</code>, <code>nach_gewicht</code>). Falscher Name = 0 Punkte.</li>
+<li>Code muss <b>allgemein</b> funktionieren: «auch mit anderen Listen», «auch mit einer leeren Liste», «Grenze 18 inklusive». Die Bewertung testet mit anderen Daten.</li>
+<li><code>return</code> statt <code>print</code> bei Funktionen. Vollständige Tabellen (alle Zeilen und Spalten) beim Sortieren.</li>
+<li>Kursdaten liegen in <code>Daten/</code>: <code>nba.csv</code>, <code>worldstats.csv</code>, <code>employees.csv</code>, <code>jamesbond.csv</code>.</li>
+</ul>
+</div>
+<div>
+<span class="tag">Meine Einschätzung</span>
+<h3>Wie die Prüfung vermutlich aussieht</h3>
+<ul class="tight">
+<li>Ein Notebook im gleichen Stil: blaue Aufträge mit 1 bis 2 Punkten, etwa 10 bis 15 Aufgaben.</li>
+<li>Mischung etwa ⅓ Python (Notebook 02) und ⅔ pandas (03 bis 05), mit den bekannten CSV-Dateien.</li>
+<li>Niveau: meist Einzeiler, die du aus den Beispielen kennst. Die schweren Punkte stecken in <b>Grenzen, Klammern, Variablennamen und Allgemeinheit</b>, nicht in Neuem.</li>
+<li><b>Joker-Themen</b>: Auf der Befehlsliste, aber in keinem bewerteten Auftrag geübt: <code>value_counts()</code>, neue Spalte berechnen, <code>fillna</code>, <code>dropna(subset=…)</code>, <code>sort_index()</code>, <code>std()</code>, <code>prod()</code>, <code>describe()</code>, <code>while</code>, <code>pop()</code>. Genau solche Dinge eignen sich als «Transferaufgabe».</li>
+<li>Möglich, aber weniger wahrscheinlich: eine kurze Markdown-Aufgabe (wie in Notebook 01) oder eine Fehlersuche (wie <code>8 / 0</code>).</li>
+</ul>
+</div>
+</div>
+<h3 style="margin-top:30px">Notenrechner nach den Bewertungsrichtlinien</h3>
+<div class="calc card">
+<div>
+<label for="mod">Modulaufgaben: <span id="modv">100</span> %</label>
+<input id="mod" type="range" min="0" max="100" value="100">
+<label for="pr">Prüfung: <span id="prv">80</span> %</label>
+<input id="pr" type="range" min="0" max="100" value="80">
+<p class="mut" style="font-size:14px;margin:10px 0 0">Gesamt = 0.3 × Module + 0.7 × Prüfung. Note = 1 + Gesamt ÷ 100 × 5, erst am Schluss auf eine Dezimale gerundet. Stell oben deinen eigenen Stand der Modulaufgaben ein.</p>
+</div>
+<div>
+<div class="mut" style="font-weight:600">Semesternote</div>
+<div class="big" id="note">5.2</div>
+<table style="margin-top:10px"><thead><tr><th>Ziel</th><th style="text-align:right">nötig an der Prüfung</th></tr></thead><tbody id="ziel"></tbody></table>
+</div>
+</div>
+</div></section>
+
+<style>
+.plan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px}
+.plan .t{font:700 22px "Space Grotesk",sans-serif;white-space:nowrap;padding:12px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.plan .d{padding:12px 0;border-top:1px solid var(--line)}
+.plan .d b{display:block}
+.plan .brk{color:var(--mut)}
+</style>
+<section class="band" id="plan"><div class="in">
+<h2>Lernplan bis morgen: 7 Pomodoros</h2>
+<div class="g2">
+<div>
+<h3>Heute Abend</h3>
+<div class="plan">
+<div class="t">25′</div><div class="d"><b>① Diagnose</b>Probeprüfung im Notebook (Teil P) <em>kalt</em> lösen, 30 Min. Timer. Ergebnis zeigt, wo du stehst.</div>
+<div class="t brk">5′</div><div class="d brk">Pause. Fehler auf einen Zettel.</div>
+<div class="t">25′</div><div class="d"><b>② Schwächste Stufe</b>Hier auf der Seite das Kapitel dazu lesen, dann die Notebook-Aufgaben dieses Teils.</div>
+<div class="t">25′</div><div class="d"><b>③ Filtern (Teil D)</b>Das wichtigste pandas-Thema. Alle 10 Aufgaben.</div>
+<div class="t">25′</div><div class="d"><b>④ DataFrames I (Teil C)</b>Sortieren, auswählen, Joker <code>value_counts</code> und neue Spalte.</div>
+<div class="t brk">15′</div><div class="d brk">Lange Pause.</div>
+<div class="t">25′</div><div class="d"><b>⑤ Python und Fehlersuche (Teile A und F)</b>A ab Niveau ④, dann aus Teil F mindestens F1 bis F8: Fehlermeldungen lesen üben.</div>
+<div class="t">15′</div><div class="d"><b>Bonus, wenn noch Energie da ist</b>Teil E (Joker-Befehle) und den Lückentext unten.</div>
+</div>
+</div>
+<div>
+<h3>Morgen vor der Prüfung</h3>
+<div class="plan">
+<div class="t">25′</div><div class="d"><b>⑥ Abfragekarten</b>Alle Karten unten durchgehen. Was du nicht weisst, markiert die Seite. Nur diese ein zweites Mal.</div>
+<div class="t">25′</div><div class="d"><b>⑦ Probeprüfung B (NBA)</b>Neue Aufgaben, gleiche Schwierigkeit, 30 Min. Timer, Ziel 13/13. Danach Quiz unten.</div>
+<div class="t brk">10′</div><div class="d brk">Befehlsliste einmal ganz durchlesen und markieren, wo du nachschlagen würdest. Jupyter-Checkliste lesen. Dann nichts Neues mehr.</div>
+</div>
+<p class="mut">Regel für jeden Pomodoro: zuerst selbst lösen, dann <code>pruefe("…")</code>. Hängst du fest, <code>tipp("…")</code>: erst Denkanstoss, dann Gerüst, zuletzt Lösung. Lesen ohne Tippen bringt an einer Code-Prüfung wenig.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.mock{background:#fff;color:#1f2933;border-radius:10px;border:1px solid var(--line);overflow:hidden;font:14px Inter,sans-serif}
+.mock .bar{background:#f2f4f5;border-bottom:1px solid #dfe3e6;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.mock .bar span{white-space:nowrap}
+.mock .cell{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 12px 8px 0;border-left:4px solid transparent}
+.mock .cell.sel{border-left-color:#1976d2}
+.mock .pr{font-family:"JetBrains Mono",monospace;color:#307fc1;text-align:right;padding-top:6px}
+.mock .src{font-family:"JetBrains Mono",monospace;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:3px;padding:6px 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mock .edit .src{border-color:#1976d2;background:#fff}
+.mock .out{font-family:"JetBrains Mono",monospace;padding:4px 0 0 8px}
+.mock .err{background:#fdd;color:#900;padding:4px 8px;border-radius:3px}
+.kb{display:inline-block;font:600 13px "JetBrains Mono",monospace;background:var(--sf);border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 7px;white-space:nowrap}
+</style>
+<section class="band" id="jupyter" style="background:var(--sf)"><div class="in">
+<h2>Stufe 1 · Jupyter sicher bedienen</h2>
+<div class="g2">
+<div>
+<div class="mock" aria-label="Skizze eines Notebooks">
+<div class="bar"><span>💾 Speichern</span><span>＋ Zelle</span><span>▶ Ausführen</span><span>■ Stopp</span><span>⟳ Neustart</span><span style="border:1px solid #ccc;padding:1px 8px;border-radius:3px">Code ▾</span></div>
+<div class="cell"><div class="pr">[3]:</div><div><div class="src">zeilen, spalten = df1.shape</div></div></div>
+<div class="cell sel edit"><div class="pr">[*]:</div><div><div class="src">df = pd.read_csv("Daten/nba.csv")</div></div></div>
+<div class="cell"><div class="pr">[ ]:</div><div><div class="src">df.head(3)</div></div></div>
+<div class="cell"><div class="pr">[5]:</div><div><div class="src">antwort6</div><div class="out"><span class="err">NameError: name 'antwort6' is not defined</span></div></div></div>
+</div>
+<p class="mut" style="font-size:14px">[ ] nie ausgeführt · [*] läuft gerade · [3] Reihenfolge der Ausführung. Blauer Rand links = ausgewählte Zelle. Blauer Rahmen ums Feld = Bearbeitungsmodus.</p>
+</div>
+<div>
+<h3>Zwei Modi, ein Prinzip</h3>
+<p><b>Bearbeitungsmodus</b>: du tippst in der Zelle (Code-Zelle anklicken, Markdown doppelklicken, oder <span class="kb">Enter</span>). <b>Befehlsmodus</b>: du bearbeitest Zellen als Ganzes (<span class="kb">Esc</span>). Der <b>Zelltyp</b> (Code oder Markdown) ist etwas anderes als der Modus.</p>
+<table><tbody>
+<tr><td><span class="kb">Shift</span> + <span class="kb">Enter</span></td><td>ausführen, zur nächsten Zelle</td></tr>
+<tr><td><span class="kb">Ctrl</span> + <span class="kb">Enter</span></td><td>ausführen, in der Zelle bleiben</td></tr>
+<tr><td><span class="kb">Esc</span> dann <span class="kb">A</span> / <span class="kb">B</span></td><td>neue Zelle darüber / darunter</td></tr>
+<tr><td><span class="kb">Esc</span> dann <span class="kb">M</span> / <span class="kb">Y</span></td><td>Zelle zu Markdown / zu Code</td></tr>
+<tr><td><span class="kb">Esc</span> dann <span class="kb">X</span> / <span class="kb">V</span> / <span class="kb">Z</span></td><td>ausschneiden / einfügen / rückgängig</td></tr>
+<tr><td><span class="kb">Ctrl</span> + <span class="kb">S</span></td><td>speichern (Mac: <span class="kb">Cmd</span> + <span class="kb">S</span>)</td></tr>
+<tr><td><span class="kb">Tab</span></td><td>Autovervollständigen: <code>df.so</code> + Tab → <code>sort_values</code>. Spart Tippfehler!</td></tr>
+<tr><td><span class="kb">Shift</span> + <span class="kb">Tab</span></td><td>Hilfe zur Funktion, Cursor in den Klammern</td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="g2" style="margin-top:24px">
+<div class="card">
+<h3>Die Menüs, die du brauchst</h3>
+<ul class="tight">
+<li><b>File</b> → Save Notebook, Close and Shut Down Notebook.</li>
+<li><b>Run</b> → Run All Cells, Run All Above Selected Cell (rettet dich, wenn Variablen fehlen).</li>
+<li><b>Kernel</b> → Interrupt (Endlos-Schleife stoppen, auch ■) · <b>Restart Kernel and Run All Cells</b> (der Schlusstest).</li>
+<li><b>Links</b>: Ordnersymbol = Dateibrowser (Doppelklick öffnet), Zeilensymbol = Inhaltsverzeichnis zum Springen.</li>
+<li><b>Launcher</b> (＋ oben links): neues Notebook «Python 3». An der Prüfung brauchst du ihn kaum.</li>
+</ul>
+</div>
+<div class="card">
+<h3>Markdown in 30 Sekunden (Notebook 01)</h3>
+<table><tbody>
+<tr><td><code># Titel</code> · <code>## Untertitel</code></td><td>Überschriften, Leerzeichen nach #</td></tr>
+<tr><td><code>**wichtig**</code></td><td><b>fett</b></td></tr>
+<tr><td><code>*Hinweis*</code></td><td><i>kursiv</i></td></tr>
+<tr><td><code>- Punkt</code></td><td>Aufzählung, Leerzeichen nach -</td></tr>
+<tr><td><span class="kb">Esc</span> <span class="kb">M</span>, dann <span class="kb">Shift</span>+<span class="kb">Enter</span></td><td>Zelle zu Markdown machen und anzeigen</td></tr>
+</tbody></table>
+<p class="mut" style="font-size:14px;margin:8px 0 0">Siehst du eine Python-Fehlermeldung statt Text, ist die Zelle noch vom Typ Code.</p>
+</div>
+<div class="card" style="border-color:var(--pk)">
+<h3>Prüfungs-Checkliste in Jupyter</h3>
+<ol class="tight">
+<li>Zuerst die Zelle mit <code>import pandas as pd</code> bzw. «Bewertung vorbereiten» ausführen.</li>
+<li>Variablennamen aus dem Auftrag <b>kopieren</b>, nicht abtippen.</li>
+<li>Jede Antwortzelle ausführen. Geänderter Code zählt erst nach erneutem Ausführen.</li>
+<li><code>NameError</code>? Die Zelle, die die Variable erstellt, wurde nicht ausgeführt: Run → Run All Above.</li>
+<li>Am Schluss: Kernel → Restart Kernel and Run All Cells. Nichts darf rot sein. (Run All bleibt bei der ersten roten Zelle stehen: Die darunter laufen dann nicht.)</li>
+<li>Speichern, bewerten (falls vorhanden), nochmals speichern. Dateinamen nicht ändern.</li>
+</ol>
+</div>
+</div>
+</div></section>
+
+<style>
+.mod{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 36px}
+@media(max-width:860px){.mod{grid-template-columns:1fr}}
+.trap{background:var(--pks);border-radius:10px;padding:14px 18px}
+.trap h3{font-size:18px}
+.trap li{margin:6px 0}
+.lvl{display:inline-block;font:700 13px Inter;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 7px;margin-right:6px}
+</style>
+<section class="band" id="python"><div class="in">
+<h2>Stufe 2 · Python-Grundlagen (Notebook 02)</h2>
+<div class="mod">
+<div>
+<p><span class="lvl">Note 3–4</span>Variablen, Typen, Operatoren, Text</p>
+<pre><code>fach = "Informatik"        # = weist zu, == vergleicht
+summe = 39 + 54 + 7          # Punkt vor Strich gilt
+summe = summe * 2            # bestehenden Wert verändern
+7 // 2   # 3     7 % 2  # 1     2 ** 3  # 8     10 / 2  # 5.0 (float!)
+zeit = zeit.strip().upper()  # Methoden liefern NEUEN Text → zuweisen
+"Note: " + str(5)            # Text + Zahl nur mit str()</code></pre>
+<p><span class="lvl">Note 4–5</span>Funktion, Verzweigung, Listen, Dictionary</p>
+<pre><code>def rechteck_flaeche(breite, hoehe):
+    return breite * hoehe          # return, nicht print
+
+if alter >= 18:                    # Grenze inklusive
+    status = "volljährig"
+else:
+    status = "minderjährig"
+
+bundesraete.remove("Alain Berset") # nach Wert entfernen
+bundesraete.append("Beat Jans")    # ans Ende anhängen
+ist_enthalten = "Simonetta Sommaruga" in bundesraete
+anzahl = len(bundesraete)
+letzte_stadt = staedte[-1]
+mittlere_staedte = staedte[1:4]    # Index 1, 2, 3 (4 nicht!)
+
+noten["Martina"] = 5.9             # neuer Schlüssel
+noten["Bob"] = 4.8                 # bestehenden ändern</code></pre>
+<p><span class="lvl">Note 5–6</span>Schleifen, die allgemein funktionieren</p>
+<pre><code>summe = 0                          # Startwert VOR der Schleife
+for zahl in zahlen:
+    summe += zahl                  # leere Liste → bleibt 0
+
+zaehler = 1
+while zaehler &lt;= 3:                # muss irgendwann False werden
+    print(zaehler)
+    zaehler += 1
+
+for zahl in range(2, 6):           # 2, 3, 4, 5
+    print(zahl)</code></pre>
+</div>
+<div>
+<div class="trap"><h3>Die Fallen, die Punkte kosten</h3><ul class="tight">
+<li><code>print</code> in einer Funktion statt <code>return</code>: Die Funktion gibt <code>None</code> zurück.</li>
+<li><code>liste = liste.append(x)</code>: append gibt <code>None</code> zurück, die Liste ist weg.</li>
+<li>Zelle mit <code>remove</code> zweimal ausgeführt → <code>ValueError</code>. Erst Vorgabezelle neu ausführen.</li>
+<li><code>if</code>-Kette in falscher Reihenfolge: Die strengste Bedingung muss zuerst kommen, Python nimmt den <b>ersten</b> passenden Zweig.</li>
+<li><code>&gt;</code> statt <code>&gt;=</code> bei «mindestens». Slicing: Stop zählt nie mit.</li>
+<li>Ergebnis fest eintippen (<code>summe = 24</code>) statt berechnen: scheitert, wenn mit anderen Daten geprüft wird.</li>
+<li><code>return</code> innerhalb der Schleife eingerückt → Funktion bricht nach dem ersten Durchlauf ab.</li>
+</ul></div>
+<p class="mut" style="margin-top:14px">Im Notebook und in der Handy-App: Teil A, Aufgaben A1 bis A16. Klassen (<code>class</code>) waren freiwillig und unbewertet.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="series" style="background:var(--sf)"><div class="in">
+<h2>Stufe 3 · Series (Notebook 03)</h2>
+<div class="mod">
+<div>
+<p>Eine Series ist <b>eine Spalte mit Beschriftung</b>. Werte rechts, Index links.</p>
+<pre><code>import pandas as pd
+obst_Series = pd.Series(obst)               # Liste → Index 0, 1, 2 …
+preise = {"Apfel": 1.45, "Birne": 1.10}
+obst_Series = pd.Series(preise)             # Dict → Schlüssel werden Index
+s = pd.Series([5, 3, 8], index=["Mo", "Di", "Mi"])
+
+s.loc["Di"]      # über BESCHRIFTUNG → 3
+s.iloc[1]        # über POSITION (ab 0) → 3
+
+s.sum()  s.mean()  s.count()  s.prod()  s.std()  s.describe()</code></pre>
+</div>
+<div class="trap"><h3>Fallen</h3><ul class="tight">
+<li><code>pd.series</code> klein geschrieben → <code>AttributeError</code>. Es heisst <code>pd.Series</code>.</li>
+<li><code>loc</code> und <code>iloc</code> mit <b>eckigen</b> Klammern, nicht runden.</li>
+<li>Methoden brauchen <code>()</code>: <code>s.sum()</code>. Ohne Klammern bekommst du die Methode selbst, nicht das Ergebnis.</li>
+<li>Notebook 03, 1a: Code muss mit <b>jeder</b> Liste <code>obst</code> funktionieren. Darum <code>pd.Series(obst)</code>, nicht die Werte abtippen.</li>
+<li><code>count()</code> zählt nur vorhandene Werte, NaN nicht.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="df1"><div class="in">
+<h2>Stufe 4 · DataFrames I: einlesen, auswählen, sortieren (Notebook 04)</h2>
+<div class="mod">
+<div>
+<pre><code>df_nba = pd.read_csv("Daten/nba.csv").dropna(how="all")
+df_nba.head(3)       df_nba.info()
+zeilen, spalten = df1.shape        # KEINE Klammern; shape[0], shape[1]
+antwort3 = df1.loc[10046, "country"]           # eine Zelle
+antwort = df1.isna().any().any()               # fehlt irgendwo etwas?
+df_nba.isna().any()                            # pro Spalte
+
+df = df_nba[["Name", "Salary"]]                # mehrere Spalten: [[ ]]
+df_nba["Team"]                                 # eine Spalte = Series
+
+nach_gewicht = df_nba.sort_values("Weight", ascending=False)
+antwort7 = nach_gewicht["Name"].iloc[0]        # erster nach Sortierung
+antwort6 = df_nba.loc[df_nba["Salary"].idxmax(), "Name"]   # Alternative
+
+nach_gewicht_name = df_nba.sort_values(["Weight", "Name"],
+                                       ascending=[True, True])
+auswahl = nach_gewicht_name[["Name", "Weight", "Salary"]]</code></pre>
+<p><span class="lvl">Joker</span>Auf der Befehlsliste, nicht bewertet geübt</p>
+<pre><code>df_nba["Team"].value_counts()                  # Häufigkeit je Wert
+df_nba["Neu"] = df_nba["Salary"] + 500_000     # neue Spalte
+df_nba.dropna(subset=["Salary"])               # Zeilen ohne Lohn weg
+df_nba["College"].fillna("unbekannt")          # NaN ersetzen
+df_nba.sort_index()                            # nach Index sortieren</code></pre>
+</div>
+<div>
+<div class="trap"><h3>Fallen</h3><ul class="tight">
+<li><code>df.shape()</code> → <code>TypeError</code>: shape ist ein Attribut.</li>
+<li><code>df["Name", "Salary"]</code> → <code>KeyError</code>. Für mehrere Spalten eine <b>Liste</b>: <code>df[["Name", "Salary"]]</code>.</li>
+<li><code>sort_values</code> verändert <code>df</code> nicht. Ergebnis immer zuweisen.</li>
+<li><code>ascending</code> hat zwei Werte, wenn du nach zwei Spalten sortierst. Reihenfolge = Reihenfolge der Spalten.</li>
+<li>Nach dem Sortieren ist der Index durcheinander. Den Ersten holst du mit <code>.iloc[0]</code>, nicht <code>.loc[0]</code>!</li>
+<li>Pfad: <code>"Daten/nba.csv"</code>, Gross-/Kleinschreibung beachten.</li>
+<li><code>.isna().any()</code> gibt pro Spalte, erst <code>.any().any()</code> einen einzigen Wert.</li>
+<li>Fehlende Werte landen beim Sortieren immer am Ende, egal ob auf- oder absteigend.</li>
+<li><code>Height</code> in <code>nba.csv</code> ist <b>Text</b> («6-7»). Text wird Zeichen für Zeichen sortiert: «6-11» steht vor «6-9». Für Rekorde lieber nach <code>Weight</code> oder <code>Salary</code> (Zahlen) fragen.</li>
+</ul></div>
+<div class="card" style="margin-top:16px"><h3>loc oder iloc?</h3>
+<table><tbody>
+<tr><td><code>df.loc[10, "Film"]</code></td><td>Zeile mit <b>Label</b> 10, Spalte «Film»</td></tr>
+<tr><td><code>df["Film"].iloc[0]</code></td><td><b>erste Position</b> der aktuellen Reihenfolge</td></tr>
+<tr><td><code>df.loc[maske, ["A", "B"]]</code></td><td>Zeilen filtern + Spalten wählen</td></tr>
+</tbody></table></div>
+</div>
+</div>
+</div></section>
+
+<style>
+.mask{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0;font:14px "JetBrains Mono",monospace;margin:6px 0 4px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sf)}
+.mask div{padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mask .h{font-weight:700;background:var(--bg)}
+.mask .T{color:var(--ok);font-weight:700}.mask .F{color:var(--no)}
+.mask .keep{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+</style>
+<section class="band" id="df2" style="background:var(--sf)"><div class="in">
+<h2>Stufe 5 · Filtern (Notebook 05): das wichtigste Thema</h2>
+<div class="mod">
+<div>
+<p>Ein Vergleich erzeugt eine <b>Maske</b>: True/False pro Zeile. <code>df[maske]</code> behält die True-Zeilen.</p>
+<div class="mask" aria-label="Maskenbeispiel">
+<div class="h">Actor</div><div class="h">== "Sean Connery"</div><div class="h">df[maske]</div>
+<div>Sean Connery</div><div class="T">True</div><div class="keep">✓ bleibt</div>
+<div>David Niven</div><div class="F">False</div><div>weg</div>
+<div>Sean Connery</div><div class="T">True</div><div class="keep">✓ bleibt</div>
+<div>Roger Moore</div><div class="F">False</div><div>weg</div>
+</div>
+<pre><code>df[df["Team"] == "Marketing"]                          # eine Bedingung
+df[df.Salary &gt; 100000]                                 # Punkt-Notation geht
+                                                       # nur ohne Leerzeichen
+df_bond[(df_bond["Actor"] == "Daniel Craig") &amp;
+        (df_bond["Director"] == "Sam Mendes")]          # UND: &amp;
+df[(df["Team"] == "Legal") | (df["Team"] == "Finance")] # ODER: |
+df_bond[df_bond["Actor"].isin(["Pierce Brosnan",
+        "Sean Connery", "Daniel Craig"])]               # Liste von Werten
+df_bond[df_bond["Year"].between(1990, 2000)]            # Grenzen inklusive
+df[(df["First Name"].isnull()) &amp; (df["Team"].notnull())]
+df_bond.loc[df_bond["Actor"] == "Sean Connery", ["Film", "Year"]]
+#           └──── Zeilen (Bedingung) ────┘  ,  └─ Spalten (Liste) ─┘
+
+m1 = df["Gender"] == "Female"                           # Masken benennen:
+m2 = df["Salary"] &gt; 100000                              # übersichtlich und
+df[m1 &amp; m2]                                             # ohne Klammerchaos
+len(df[m1 &amp; m2])                                        # Anzahl Treffer</code></pre>
+</div>
+<div>
+<div class="trap"><h3>Fallen</h3><ul class="tight">
+<li><code>and</code> / <code>or</code> statt <code>&amp;</code> / <code>|</code> → <code>ValueError: The truth value of a Series is ambiguous</code>.</li>
+<li>Klammern vergessen: <code>df["A"] == 1 &amp; df["B"] &gt; 2</code> wird falsch gelesen. <b>Jeder Vergleich in eigene Klammern.</b></li>
+<li><code>=</code> statt <code>==</code> in der Bedingung → <code>SyntaxError</code>.</li>
+<li><code>isin("Legal", "Sales")</code> → braucht eine Liste: <code>isin(["Legal", "Sales"])</code>.</li>
+<li>Punkt-Notation bei Leerzeichen geht nicht: <code>df.First Name</code> ✗, <code>df["First Name"]</code> ✓.</li>
+<li><code>.loc</code> mit runden Klammern oder ohne Komma zwischen Zeilen und Spalten.</li>
+<li>«bis 300» bzw. «inklusive» → <code>between</code> oder <code>&gt;=</code>/<code>&lt;=</code>, nicht <code>&gt;</code>.</li>
+<li>Werte exakt wie in den Daten: <code>"Female"</code>, nicht <code>"female"</code>. Im Zweifel <code>df["Team"].value_counts()</code> anschauen.</li>
+</ul></div>
+<div class="card" style="margin-top:16px"><h3>Übersetzen: Deutsch → pandas</h3>
+<table class="stack"><thead><tr><th>Im Auftrag steht</th><th>Du schreibst</th></tr></thead><tbody>
+<tr><td>«und», «sowohl … als auch»</td><td><code>&amp;</code></td></tr>
+<tr><td>«oder», «entweder»</td><td><code>|</code></td></tr>
+<tr><td>«einer von A, B, C»</td><td><code>.isin([A, B, C])</code></td></tr>
+<tr><td>«zwischen», «von … bis»</td><td><code>.between(a, b)</code></td></tr>
+<tr><td>«fehlt», «nicht eingetragen»</td><td><code>.isnull()</code></td></tr>
+<tr><td>«vorhanden», «enthält einen Wert»</td><td><code>.notnull()</code></td></tr>
+<tr><td>«nur Spalten X und Y»</td><td><code>.loc[bedingung, ["X", "Y"]]</code></td></tr>
+<tr><td>«wie viele»</td><td><code>len(...)</code> oder <code>.shape[0]</code></td></tr>
+</tbody></table></div>
+</div>
+</div>
+</div></section>
+
+
+<style>
+.ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.ds .card h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ds .card h3 span{font:600 14px Inter;color:var(--mut)}
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.cols code{font-size:13px}
+.cols code.na{border-color:var(--pk)}
+</style>
+<section class="band" id="daten"><div class="in">
+<h2>Die vier Kursdatensätze: was drinsteht</h2>
+<p class="mut" style="max-width:75ch">An der Prüfung arbeitest du vermutlich mit diesen Dateien aus <code>Daten/</code>. Wer die Spaltennamen und Werte kennt, verliert keine Punkte an Tippfehlern. Rosa umrandet: Spalten mit fehlenden Werten.</p>
+<div class="ds">
+<div class="card"><h3>nba.csv <span>591 Spieler × 7 Spalten (nach <code>dropna(how="all")</code>)</span></h3>
+<div class="cols"><code>Name</code><code>Team</code><code class="na">Position</code><code class="na">Height</code><code class="na">Weight</code><code class="na">College</code><code class="na">Salary</code></div>
+<ul class="tight"><li>Vorhandene Werte: Position 584, Height 585, Weight 584, College 578, <b>Salary nur 488</b>.</li>
+<li><code>Height</code> ist Text wie «6-7» (Fuss-Zoll), <code>Weight</code> in Pfund, <code>Salary</code> in Dollar.</li>
+<li>Teams ausgeschrieben: «Atlanta Hawks», «Boston Celtics» …</li>
+<li>Kursfragen: höchster Lohn, schwerster Spieler, Sortieren nach Weight + Name, Filter Weight 200–300 und Salary 40–55 Mio.</li></ul></div>
+<div class="card"><h3>employees.csv <span>1000 Mitarbeitende × 8 Spalten</span></h3>
+<div class="cols"><code class="na">First Name</code><code class="na">Gender</code><code>Start Date</code><code>Last Login Time</code><code>Salary</code><code>Bonus %</code><code>Senior Management</code><code class="na">Team</code></div>
+<ul class="tight"><li>Gender: «Male» / «Female» (gross geschrieben) oder leer.</li>
+<li>Senior Management: <code>True</code> / <code>False</code>. Filter: <code>df["Senior Management"] == True</code>.</li>
+<li>Teams u. a.: Marketing, Finance, Client Services, Legal, Product, Sales, Engineering, Distribution, Business Development.</li>
+<li>Spalten mit Leerzeichen oder % nur mit <code>df["…"]</code>, nie mit Punkt.</li></ul></div>
+<div class="card"><h3>jamesbond.csv <span>27 Filme × 7 Spalten</span></h3>
+<div class="cols"><code>Film</code><code>Year</code><code>Actor</code><code>Director</code><code>Box Office</code><code>Budget</code><code class="na">Bond Actor Salary</code></div>
+<ul class="tight"><li>Box Office, Budget und Gage in Millionen. Gage fehlt bei 7 Filmen.</li>
+<li>Darsteller: Sean Connery 7, Roger Moore 7, Daniel Craig 5, Pierce Brosnan 4, Timothy Dalton 2, David Niven 1, George Lazenby 1.</li>
+<li>«Casino Royale» kommt zweimal vor (1967 und 2006).</li>
+<li>Kursfragen: Connery-Filme, Craig + Mendes, drei Darsteller mit isin, Titel und Jahr mit loc.</li></ul></div>
+<div class="card"><h3>worldstats.csv <span>Länder und Jahre</span></h3>
+<div class="cols"><code>country</code><code>…</code></div>
+<ul class="tight"><li>Enthält keine fehlenden Werte (<code>df1.isna().any().any()</code> ist False).</li>
+<li>Beim Index 10046 steht «Switzerland».</li>
+<li>Die übrigen Spalten zeigt <code>df1.head()</code> oder <code>df1.columns</code>. Schau sie dir vor der Prüfung einmal an, sie kamen nur in Notebook 04 vor.</li></ul></div>
+</div>
+</div></section>
+<section class="band" id="fehler"><div class="in">
+<h2>Fehler-Doktor: Meldung lesen, Ursache finden</h2>
+<p class="mut">Lies immer die <b>letzte Zeile</b> der roten Meldung. Sie nennt Typ und Grund.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Letzte Zeile</th><th>Häufigste Ursache</th><th>Lösung</th></tr></thead>
+<tbody>
+<tr><td><code>NameError: name 'df1' is not defined</code></td><td>Zelle, die <code>df1</code> erstellt, nicht ausgeführt (z. B. nach Kernel-Neustart) oder Tippfehler im Namen.</td><td>Run → Run All Above. Namen vergleichen.</td></tr>
+<tr><td><code>NameError: name 'pd' is not defined</code></td><td><code>import pandas as pd</code> fehlt in dieser Sitzung.</td><td>Import-Zelle ausführen.</td></tr>
+<tr><td><code>KeyError: 'salary'</code></td><td>Spaltenname falsch geschrieben (Gross-/Kleinschreibung, Leerzeichen) oder zwei Spalten ohne Liste.</td><td><code>df.columns</code> anschauen. <code>[["A", "B"]]</code>.</td></tr>
+<tr><td><code>ValueError: The truth value of a Series is ambiguous</code></td><td><code>and</code>/<code>or</code> statt <code>&amp;</code>/<code>|</code>, oder <code>if df["A"] &gt; 3:</code>.</td><td><code>&amp;</code>/<code>|</code> mit Klammern.</td></tr>
+<tr><td><code>TypeError: unsupported operand type(s) for &amp;</code></td><td>Klammern um die Vergleiche fehlen.</td><td><code>(df["A"] == 1) &amp; (df["B"] &gt; 2)</code></td></tr>
+<tr><td><code>TypeError: 'tuple' object is not callable</code></td><td><code>df.shape()</code> mit Klammern.</td><td><code>df.shape</code></td></tr>
+<tr><td><code>TypeError: can only concatenate str (not "int") to str</code></td><td>Text + Zahl mit <code>+</code>.</td><td><code>str(zahl)</code></td></tr>
+<tr><td><code>SyntaxError: invalid syntax</code></td><td><code>=</code> statt <code>==</code>, Klammer oder Anführungszeichen fehlt, Doppelpunkt nach <code>if</code>/<code>def</code>/<code>for</code> fehlt.</td><td>Zeile mit dem ^ prüfen.</td></tr>
+<tr><td><code>IndentationError</code></td><td>Einrückung nach <code>:</code> fehlt oder ist uneinheitlich.</td><td>4 Leerzeichen.</td></tr>
+<tr><td><code>ValueError: list.remove(x): x not in list</code></td><td>Element schon entfernt (Zelle zweimal ausgeführt) oder anders geschrieben.</td><td>Vorgabezelle neu ausführen.</td></tr>
+<tr><td><code>IndexError: list index out of range</code></td><td>Index zu gross (7 Elemente → letzter Index 6).</td><td><code>liste[-1]</code></td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td>Division durch 0, z. B. Durchschnitt einer leeren Liste.</td><td>Vorher mit <code>if</code> abfangen.</td></tr>
+<tr><td><code>FileNotFoundError</code></td><td>Pfad falsch, z. B. <code>"nba.csv"</code> statt <code>"Daten/nba.csv"</code>.</td><td>Dateibrowser links prüfen.</td></tr>
+<tr><td><code>AttributeError: module 'pandas' has no attribute 'series'</code></td><td>Kleinschreibung.</td><td><code>pd.Series</code>, <code>pd.read_csv</code></td></tr>
+</tbody></table></div>
+</div></section>
+
+
+<style>
+.find{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 14px}
+.find input{font:16px Inter,sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:min(100%,420px)}
+#ft td:first-child{white-space:nowrap}
+#ft td code{font-size:13.5px}
+</style>
+<section class="band" id="finder" style="background:var(--sf)"><div class="in">
+<h2>Befehlsfinder: die ganze Befehlsliste mit Beispiel</h2>
+<p class="mut">Jede Zeile der Prüfungshilfe mit einem Beispiel aus dem Kurs und der passenden Übungsaufgabe im Notebook 06. Suche nach Wort oder Befehl, z. B. «fehlend», «sort», «zwischen».</p>
+<div class="find"><label for="q" class="mut" style="font-weight:600">Suchen</label><input id="q" type="search" placeholder="z. B. sortieren, isin, Liste" autocomplete="off"><span id="fn" class="mut"></span></div>
+<div class="scroll"><table class="stack" id="ft"><thead><tr><th>Befehl</th><th>Bedeutung</th><th>Beispiel aus dem Kurs</th><th>Üben</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<style>
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:14px}
+.fc{display:flex;flex-direction:column;text-align:left;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:120px;font:15px/1.45 Inter,sans-serif;cursor:pointer}
+.fc .q{font-weight:600}
+.fc .a{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.fc.open .a{display:block}
+.fc .a code{font-size:13.5px}
+.fc .row{display:none;gap:8px;margin-top:10px}
+.fc.open .row{display:flex}
+.fc .row span{font:600 13px Inter;padding:6px 10px;border-radius:6px;border:1px solid var(--line)}
+.fc.k{border-color:var(--ok)}.fc.n{border-color:var(--pk);border-width:2px}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.btn{font:600 15px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 14px Inter;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section class="band" id="karten" style="background:var(--sf)"><div class="in">
+<h2>Abfragekarten: erst denken, dann aufdecken</h2>
+<p class="mut">Karte antippen, Antwort laut sagen, aufdecken, dann ehrlich einordnen. «Nochmals»-Karten bleiben rosa markiert und lassen sich allein anzeigen.</p>
+<div class="bar2">
+<div class="chips" id="flt"></div>
+<button class="btn ghost" id="onlyN">Nur «Nochmals»</button>
+<span id="cstat" class="mut" style="font-weight:600"></span>
+</div>
+<div class="deck" id="deck"></div>
+</div></section>
+
+
+<style>
+.lt{display:grid;gap:10px;margin-top:14px}
+.li{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.li .row3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.li input{flex:1 1 280px;font:15px "JetBrains Mono",monospace;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.li.ok{border-color:var(--ok)}.li.bad{border-color:var(--no)}
+.li .fb{font-size:15px}
+.li .fb code{font-size:13.5px}
+</style>
+<section class="band" id="luecken" style="background:var(--sf)"><div class="in" style="max-width:900px">
+<h2>Lückentext: den Code selbst schreiben</h2>
+<p class="mut">Wie an der Prüfung: Du bekommst die Aufgabe und schreibst den Ausdruck. Leerzeichen und ' oder " sind egal. Enter prüft.</p>
+<div class="bar2"><span id="lstat" class="pk"></span><button class="btn ghost" id="lreset" type="button">Alle leeren</button></div>
+<div class="lt" id="lt"></div>
+</div></section>
+<style>
+.qz{max-width:820px}
+.qq{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.qq pre{margin:8px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:10px}
+.op{font:15px "JetBrains Mono",monospace;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer}
+.op.r{background:color-mix(in srgb,var(--ok) 22%,var(--sf));border-color:var(--ok)}
+.op.w{background:color-mix(in srgb,var(--no) 18%,var(--sf));border-color:var(--no)}
+.ex{display:none;margin-top:10px;font-size:15px}
+.qq.done .ex{display:block}
+.score{position:sticky;bottom:12px;display:inline-block;background:var(--ink);color:var(--bg);font:700 18px "Space Grotesk",sans-serif;padding:10px 16px;border-radius:10px}
+</style>
+<section class="band" id="quiz"><div class="in qz">
+<h2>Quiz: Was gibt der Code aus?</h2>
+<p class="mut">23 Fragen im Prüfungsstil. Danach: Probeprüfung A oder B im Notebook (13 Punkte, 30 Minuten).</p>
+<div id="qz"></div>
+<div class="score" id="sc">0 / 0</div>
+<button class="btn ghost" id="qreset" style="margin-left:10px">Quiz neu starten</button>
+</div></section>
+
+<footer class="band" style="background:var(--ink);color:var(--bg)"><div class="in">
+<h3>Am Prüfungstag</h3>
+<p style="max-width:70ch;margin:0">Befehlsliste neben das Notebook legen. Zuerst alle Aufgaben überfliegen und die leichten Punkte holen. Bei jedem Auftrag drei Dinge prüfen: <b>richtige Variable</b>, <b>allgemeiner Code</b>, <b>Grenzen und Klammern</b>. Zum Schluss Restart and Run All, speichern. Viel Erfolg!</p>
+<p style="opacity:.75;font-size:14px;margin-top:12px">Quellen: Notebooks 01 bis 05, Befehlsliste «Python und pandas», OneNote «Einführung» und «Bewertungsrichtlinien». Die Einschätzung zum Prüfungsformat ist abgeleitet, nicht bestätigt. Kennzahlen zu worldstats.csv sind nur teilweise bekannt.</p>
+</div></footer>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* copy buttons */
+document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.className='cp';b.type='button';b.textContent='Kopieren';b.addEventListener('click',()=>{navigator.clipboard.writeText(p.querySelector('code').innerText).then(()=>{b.textContent='Kopiert';setTimeout(()=>b.textContent='Kopieren',1400)}).catch(()=>{b.textContent='Markieren + Ctrl C'})});p.appendChild(b)});
+
+/* grade calculator */
+const mod=document.getElementById('mod'),pr=document.getElementById('pr');
+const r1=x=>Math.round(x*10+1e-9)/10;
+function calc(){const M=+mod.value,P=+pr.value;document.getElementById('modv').textContent=M;document.getElementById('prv').textContent=P;
+const G=0.3*M+0.7*P;document.getElementById('note').textContent=r1(1+G/20).toFixed(1);
+document.getElementById('ziel').innerHTML=[4,4.5,5,5.5,6].map(z=>{const need=((z-0.05-1)*20-0.3*M)/0.7;const t=need>100?'nicht erreichbar':need<=0?'0 %':Math.ceil(need*10)/10+' %';return `<tr><td>Note ${z.toFixed(1)}</td><td class="n">${t}</td></tr>`}).join('')}
+mod.addEventListener('input',calc);pr.addEventListener('input',calc);calc();
+
+/* flashcards */
+const C=[
+['Jupyter','Was ist der Unterschied zwischen Zelltyp und Modus?','Zelltyp = Code oder Markdown (was in der Zelle steht). Modus = Bearbeiten (tippen) oder Befehl (Zellen als Ganzes, Esc).'],
+['Jupyter','Du hast den Code geändert, die Ausgabe zeigt noch das Alte. Warum?','Die Zelle wurde nicht neu ausgeführt. Shift + Enter.'],
+['Jupyter','Was bedeuten [ ], [*] und [7]?','Nie ausgeführt · läuft gerade · als 7. ausgeführt in dieser Kernel-Sitzung.'],
+['Jupyter','Was ist nach einem Kernel-Neustart weg?','Alle Variablen und Imports. Die Datei bleibt. Zellen von oben neu ausführen (Run All).'],
+['Jupyter','Wie machst du aus einer Zelle eine Markdown-Zelle?','Esc, dann M (oder oben im Menü «Code» auf «Markdown» umstellen).'],
+['Python','= oder ==?','<code>=</code> weist zu, <code>==</code> vergleicht und ergibt True/False.'],
+['Python','<code>-7 // 2</code> und <code>7 % 3</code>?','<code>-4</code> (abrunden zur kleineren Zahl) und <code>1</code> (Rest).'],
+['Python','Was gibt eine Funktion ohne return zurück?','<code>None</code>. Darum return verwenden, wenn mit dem Ergebnis weitergerechnet wird.'],
+['Python','Parameter oder Argument: was ist <code>3</code> in <code>doppelt(3)</code>?','Argument (übergebener Wert). <code>x</code> in <code>def doppelt(x)</code> ist der Parameter.'],
+['Python','<code>"  Hi ".strip()</code> ändert die Variable?','Nein. Strings sind unveränderbar. Nur mit Zuweisung: <code>t = t.strip()</code>.'],
+['Python','Unterschied <code>pop()</code> und <code>remove(x)</code>?','pop entfernt das letzte Element und gibt es zurück. remove entfernt das erste Vorkommen von x.'],
+['Python','<code>farben[2:5]</code> liefert welche Indizes?','2, 3, 4. Stop zählt nicht mit.'],
+['Python','<code>range(2, 5)</code>?','2, 3, 4.'],
+['Python','Wie ergänzt du in einem Dictionary einen neuen Eintrag?','<code>d["neu"] = wert</code>. Gleiche Schreibweise ändert einen bestehenden.'],
+['Python','Warum <code>summe = 0</code> vor der Schleife?','Die erste Addition braucht einen Startwert. Bei leerer Liste bleibt das Resultat korrekt 0.'],
+['Series','Series aus Dict: was wird Index?','Die Schlüssel. Aus einer Liste: 0, 1, 2 …'],
+['Series','<code>s.loc["Mo"]</code> vs. <code>s.iloc[0]</code>?','loc = Beschriftung (Label), iloc = Position ab 0.'],
+['Series','Was liefert <code>count()</code>?','Anzahl vorhandener Werte (ohne NaN).'],
+['Series','Series vs. DataFrame?','Series: eindimensional, eine Spalte mit Index. DataFrame: zweidimensional, Tabelle aus Zeilen und Spalten.'],
+['DF I','Zeilenzahl eines DataFrames?','<code>df.shape[0]</code> (oder <code>len(df)</code>). <code>df.shape</code> = (Zeilen, Spalten).'],
+['DF I','Was liefert <code>df["Team"]</code> und was <code>df[["Team"]]</code>?','Eine Series bzw. einen DataFrame mit einer Spalte.'],
+['DF I','Fehlt irgendwo in df ein Wert?','<code>df.isna().any().any()</code>'],
+['DF I','Absteigend nach Lohn sortieren?','<code>df.sort_values("Salary", ascending=False)</code>'],
+['DF I','Nach Team A–Z, darin grösster Spieler zuerst?','<code>df.sort_values(["Team", "Height"], ascending=[True, False])</code>'],
+['DF I','Name des ersten Spielers nach dem Sortieren?','<code>sortiert["Name"].iloc[0]</code>. Nicht loc[0]: der Index ist durcheinander.'],
+['DF I','Wie oft kommt jedes Team vor?','<code>df["Team"].value_counts()</code>'],
+['DF I','Neue Spalte Total = Preis × Menge?','<code>df["Total"] = df["Preis"] * df["Menge"]</code>'],
+['DF I','Was macht <code>dropna(how="all")</code>?','Entfernt nur Zeilen, die komplett leer sind.'],
+['Filtern','Was ist eine Maske?','Eine Series mit True/False pro Zeile, entsteht aus einem Vergleich. <code>df[maske]</code> behält die True-Zeilen.'],
+['Filtern','Zwei Bedingungen, beide müssen gelten?','<code>df[(B1) &amp; (B2)]</code>, jede Bedingung in Klammern.'],
+['Filtern','Warum nicht <code>and</code>?','and arbeitet mit einzelnen Wahrheitswerten. Eine Series hat viele → ValueError «ambiguous».'],
+['Filtern','Team ist Legal, Sales oder Product?','<code>df[df["Team"].isin(["Legal", "Sales", "Product"])]</code>'],
+['Filtern','Sind bei <code>between(10, 20)</code> 10 und 20 dabei?','Ja, beide Grenzen inklusive.'],
+['Filtern','Zeilen, bei denen Director fehlt?','<code>df[df["Director"].isnull()]</code>'],
+['Filtern','Wann geht <code>df.Salary</code> nicht?','Bei Spaltennamen mit Leerzeichen/Sonderzeichen oder reservierten Wörtern. <code>df["Start Date"]</code> geht immer.'],
+['Filtern','Connery-Filme, nur Film und Year?','<code>df.loc[df["Actor"] == "Sean Connery", ["Film", "Year"]]</code>'],
+['Filtern','Wie viele Zeilen erfüllen die Bedingung?','<code>len(df[maske])</code> oder <code>df[maske].shape[0]</code>'],
+
+['Jupyter','Markdown: Überschrift, fett, Aufzählung?','<code>## Titel</code>, <code>**fett**</code>, <code>- Punkt</code>. Danach Shift + Enter.'],
+['Jupyter','Warum läuft nach «Run All» ein Teil nicht?','Run All stoppt bei der ersten Zelle mit Fehlermeldung. Fehler beheben oder Run All Above Selected Cell nutzen.'],
+['Joker','Unterschied <code>dropna(how="all")</code> und <code>dropna(subset=["Salary"])</code>?','how="all": nur komplett leere Zeilen weg. subset: Zeilen weg, in denen Salary fehlt.'],
+['Joker','Fehlende Colleges durch «unbekannt» ersetzen?','<code>df["College"].fillna("unbekannt")</code>. Gibt eine neue Series zurück.'],
+['Joker','Ursprüngliche Reihenfolge nach dem Sortieren zurück?','<code>sortiert.sort_index()</code>'],
+['Joker','Was zeigt <code>describe()</code>?','count, mean, std, min, 25 %, 50 %, 75 %, max.'],
+['Joker','Durchschnittslohn eines Teams?','<code>df[df["Team"] == "X"]["Salary"].mean()</code>: filtern, Spalte, Methode.'],
+['DF I','Warum steht «6-11» beim Sortieren vor «6-9»?','Height ist Text. Text wird Zeichen für Zeichen verglichen: «1» kommt vor «9».'],
+['Theorie','Was ist pandas?','Python-Bibliothek zur Datenanalyse («Excel für Python»): einlesen, filtern, sortieren, berechnen, bereinigen. Datenstrukturen: Series und DataFrame.'],
+['Theorie','Schritte eines Data-Science-Prozesses (Einführung)?','Daten bereinigen und vorbereiten → explorative Datenanalyse (EDA) → Modelle entwickeln/trainieren.']
+];
+const st=store.get('kartenStatus',{});let cat='Alle',onlyN=false;
+const cats=['Alle',...new Set(C.map(c=>c[0]))];
+const flt=document.getElementById('flt');
+flt.innerHTML=cats.map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${c==='Alle'}">${c}</button>`).join('');
+flt.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;flt.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+const ob=document.getElementById('onlyN');ob.addEventListener('click',()=>{onlyN=!onlyN;ob.textContent=onlyN?'Alle zeigen':'Nur «Nochmals»';draw()});
+const deck=document.getElementById('deck');
+function draw(){const list=C.map((c,i)=>[c,i]).filter(([c,i])=>(cat==='Alle'||c[0]===cat)&&(!onlyN||st[i]==='n'));
+deck.innerHTML=list.length?list.map(([c,i])=>`<div class="fc ${st[i]||''}" data-i="${i}" role="button" tabindex="0" aria-expanded="false"><span class="mut" style="font-size:13px">${c[0]}</span><span class="q">${c[1]}</span><span class="a">${c[2]}</span><span class="row"><span role="button" tabindex="0" data-s="k">✓ Gewusst</span><span role="button" tabindex="0" data-s="n">↻ Nochmals</span></span></div>`).join(''):'<p class="mut">Keine Karten markiert. Gut so!</p>';
+const v=Object.values(st);document.getElementById('cstat').textContent=`${v.filter(x=>x==='k').length} gewusst · ${v.filter(x=>x==='n').length} nochmals · ${C.length} Karten`}
+deck.addEventListener('click',e=>{const s=e.target.closest('[data-s]');const card=e.target.closest('.fc');if(!card)return;const i=card.dataset.i;
+if(s){st[i]=s.dataset.s;store.set('kartenStatus',st);draw();return}
+card.classList.toggle('open');card.setAttribute('aria-expanded',card.classList.contains('open'))});
+deck.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
+draw();
+
+
+/* finder */
+const B=[
+['x = 3','Wert zuweisen','summe = 39 + 54 + 7','A1'],
+['print(x) · type(x)','ausgeben · Datentyp','type(True) → bool','A2'],
+['int(x) · float(x) · str(x)','Typ umwandeln','int("10") + int("5") → 15','A2'],
+['a ** b · a // b · a % b','Potenz, ganzzahlig teilen, Rest','10 // 3 → 3 · 10 % 3 → 1','A2'],
+['== != < <= > >=','vergleichen → True/False','"Hallo" == "hallo" → False','A5'],
+['and · or · not','Wahrheitswerte verknüpfen (Python, nicht pandas!)','alter >= 18 and alter < 65','A5'],
+['x += n','x um n erhöhen','zaehler += 1','A9'],
+['def … return','Funktion definieren, Wert zurückgeben','def rechteck_flaeche(breite, hoehe): return breite * hoehe','A4'],
+['text.upper() · lower() · title() · strip()','neuer Text, gross/klein/Wortanfang/ohne Rand','zeit = zeit.strip().upper()','A3'],
+['len(text)','Anzahl Zeichen','len("Wortlaenge") → 10','A2'],
+['namen[0] · namen[-1]','erstes · letztes Element','letzte_stadt = staedte[-1]','A7'],
+['namen[start:ende]','Ausschnitt bis vor ende','mittlere_staedte = staedte[1:4]','A7'],
+['append · pop · remove','anhängen · letztes entfernen · Wert entfernen','bundesraete.remove("Alain Berset")','A6, E9'],
+['wert in namen · not in','kommt vor?','"Simonetta Sommaruga" in bundesraete','A6'],
+['len(namen)','Anzahl Elemente','anzahl = len(bundesraete)','A6'],
+['{"Tee": 4} · preise["Tee"]','Dictionary erstellen · Wert lesen','noten["Bob"] → 4','A8'],
+['preise["Tee"] = 6','Wert ändern oder neu ergänzen','noten["Martina"] = 5.9','A8'],
+['if · elif · else','erster passender Zweig','if note >= 5.5: … elif note >= 4: …','A5'],
+['for wert in werte','jedes Element durchlaufen','for zahl in zahlen: summe += zahl','A9'],
+['range(start, stop)','Zahlen bis vor stop','range(2, 6) → 2, 3, 4, 5','F6'],
+['while bedingung','wiederholen, solange wahr','while zaehler <= 3: …','A10'],
+['import pandas as pd','pandas laden','import pandas as pd','Setup'],
+['pd.read_csv("Daten/…")','CSV als DataFrame einlesen','df1 = pd.read_csv("Daten/worldstats.csv")','C, NB04 A1'],
+['df.head(n) · df.info()','erste Zeilen · Übersicht mit Non-Null-Count','df_nba.info()','C'],
+['df.shape · shape[0] · shape[1]','(Zeilen, Spalten)','zeilen, spalten = df1.shape','C1'],
+['pd.Series(werte)','Series aus Liste, Index 0, 1, 2 …','obst_Series = pd.Series(obst)','B1'],
+['pd.Series(werte, index=labels)','Series mit eigenen Labels','pd.Series([5, 3, 8], index=["Mo", "Di", "Mi"])','B4'],
+['pd.Series(zuordnung)','Series aus Dict, Schlüssel = Index','pd.Series({"Apfel": 1.45, …})','B2'],
+['s.loc["Mo"] · s.iloc[0]','über Label · über Position','preise.loc["Käse"] · preise.iloc[1]','B2'],
+['s.sum() · s.prod() · s.mean()','Summe · Produkt · Mittelwert','preise.sum()','B3, B5'],
+['s.count() · s.std() · s.describe()','Anzahl · Standardabweichung · Übersicht','preise.describe()','B3, E6'],
+['df["Preis"] · df[["Ort", "Preis"]]','eine Spalte (Series) · mehrere (DataFrame)','df_nba[["Name", "Salary"]]','C7'],
+['df.loc[label, "Preis"]','eine Zelle über Labels','df1.loc[10046, "country"]','C2'],
+['df["Preis"].iloc[0]','erster Wert in aktueller Reihenfolge','nach_gewicht["Name"].iloc[0]','C4'],
+['df.sort_values("Preis", ascending=False)','absteigend sortieren','df_nba.sort_values("Weight", ascending=False)','C5'],
+['df.sort_values(["Ort", "Preis"], ascending=[True, False])','nach zwei Spalten','df_nba.sort_values(["Weight", "Name"], ascending=[True, True])','C6'],
+['m = df["Preis"] > 10 · df[m]','Maske · Zeilen filtern','df[df["Team"] == "Marketing"]','D1'],
+['df[(…) & (…)] · df[m1 | m2]','und · oder, Vergleiche in Klammern','(df_bond["Actor"] == "Daniel Craig") & (df_bond["Director"] == "Sam Mendes")','D2, D3'],
+['df["Ort"].isin(["Bern", "Chur"])','Wert in Liste?','df_bond["Actor"].isin(["Pierce Brosnan", "Sean Connery", "Daniel Craig"])','D4'],
+['df["Preis"].between(10, 20)','zwischen, Grenzen inklusive','df_bond["Year"].between(1990, 2000)','D5'],
+['df.loc[m, ["Ort", "Preis"]]','filtern und Spalten wählen','df_bond.loc[df_bond["Actor"] == "Sean Connery", ["Film", "Year"]]','D8'],
+['s.isna() · s.isnull() · s.notnull()','fehlt · fehlt · vorhanden','df[df["First Name"].isnull() & df["Team"].notnull()]','D6, D7'],
+['df.isna().any() · .any().any()','fehlt etwas? pro Spalte · gesamt','antwort = df1.isna().any().any()','C3'],
+['df.dropna(how="all") · dropna(subset=[…])','leere Zeilen · Zeilen ohne Preis entfernen','pd.read_csv("Daten/nba.csv").dropna(how="all")','E2'],
+['df["Ort"].fillna("unbekannt")','fehlende Werte ersetzen','df_nba["College"].fillna("unbekannt")','E3'],
+['df["Ort"].value_counts()','Häufigkeit je Wert','df_nba["Team"].value_counts()','C9, E1'],
+['df["Total"] = df["Preis"] * df["Menge"]','neue Spalte berechnen','df_nba["New Salary"] = df_nba["Salary"] + 500_000','C8, E4'],
+['df.sort_index()','nach Zeilenlabels sortieren','df_nba.sort_index()','E5']
+];
+const ft=document.querySelector('#ft tbody'),qi=document.getElementById('q');
+const syn={fehlend:'isna isnull notnull dropna fillna',fehlt:'isna isnull notnull dropna fillna',sortieren:'sort',zwischen:'between',liste:'namen [ append pop remove',zaehlen:'count value_counts len',zählen:'count value_counts len',spalte:'df[ loc',filter:'m = & | isin between loc',schleife:'for while range',funktion:'def return',text:'upper lower title strip str',durchschnitt:'mean',summe:'sum'};
+function fdraw(){const q=qi.value.trim().toLowerCase();const extra=(syn[q]||'').split(' ').filter(Boolean);
+const rows=B.filter(r=>!q||r.join(' ').toLowerCase().includes(q)||extra.some(e=>r[0].toLowerCase().includes(e)));
+ft.innerHTML=rows.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td><code>${esc(r[2])}</code></td><td>${esc(r[3])}</td></tr>`).join('')||'<tr><td colspan="4">Nichts gefunden. Probiere ein anderes Wort.</td></tr>';
+document.getElementById('fn').textContent=`${rows.length} von ${B.length}`}
+qi.addEventListener('input',fdraw);fdraw();
+
+/* lückentext */
+const L=[
+['CSV-Datei Daten/nba.csv einlesen:  df = ___',['pd.read_csv("Daten/nba.csv")'],'pd.read_csv("Daten/nba.csv")'],
+['Anzahl Zeilen von df:  ___',['df.shape[0]','len(df)'],'df.shape[0]  oder  len(df)'],
+['Fehlt in df irgendwo ein Wert? (ein True/False):  ___',['df.isna().any().any()','df.isnull().any().any()'],'df.isna().any().any()'],
+['Nur die Spalten Name und Salary:  ___',['df[["Name","Salary"]]'],'df[["Name", "Salary"]]'],
+['df nach Salary absteigend sortieren:  ___',['df.sort_values("Salary",ascending=False)','df.sort_values(by="Salary",ascending=False)'],'df.sort_values("Salary", ascending=False)'],
+['Erster Name in der sortierten Tabelle t:  ___',['t["Name"].iloc[0]','t.iloc[0]["Name"]'],'t["Name"].iloc[0]'],
+['Alle Zeilen mit Team «Legal»:  ___',['df[df["Team"]=="Legal"]'],'df[df["Team"] == "Legal"]'],
+['Frauen UND Lohn über 100000:  ___',['df[(df["Gender"]=="Female")&(df["Salary"]>100000)]','df[(df["Salary"]>100000)&(df["Gender"]=="Female")]'],'df[(df["Gender"] == "Female") & (df["Salary"] > 100000)]'],
+['Team ist Legal oder Sales, mit isin:  ___',['df[df["Team"].isin(["Legal","Sales"])]','df[df["Team"].isin(["Sales","Legal"])]'],'df[df["Team"].isin(["Legal", "Sales"])]'],
+['Year von 1990 bis 1999:  ___',['df[df["Year"].between(1990,1999)]'],'df[df["Year"].between(1990, 1999)]'],
+['Zeilen, in denen Director fehlt:  ___',['df[df["Director"].isnull()]','df[df["Director"].isna()]'],'df[df["Director"].isnull()]'],
+['Connery-Filme, nur Film und Year (mit loc):  ___',['df.loc[df["Actor"]=="Sean Connery",["Film","Year"]]'],'df.loc[df["Actor"] == "Sean Connery", ["Film", "Year"]]'],
+['Häufigkeit je Team:  ___',['df["Team"].value_counts()'],'df["Team"].value_counts()'],
+['Neue Spalte Total = Preis mal Menge:  ___',['df["Total"]=df["Preis"]*df["Menge"]','df["Total"]=df["Menge"]*df["Preis"]'],'df["Total"] = df["Preis"] * df["Menge"]'],
+['Series aus der Liste werte:  ___',['pd.Series(werte)'],'pd.Series(werte)'],
+['Wert mit dem Label «Mo» aus der Series s:  ___',['s.loc["Mo"]','s["Mo"]'],'s.loc["Mo"]'],
+['Funktion doppelt(x), zweite Zeile:  def doppelt(x):  ___',['return2*x','returnx*2','return(2*x)','return(x*2)'],'return 2 * x'],
+['Letztes Element der Liste namen:  ___',['namen[-1]'],'namen[-1]'],
+['Ist «Kim» in der Liste namen?  ___',['"Kim"innamen'],'"Kim" in namen'],
+['Im Dictionary preise den Eintrag Tee auf 6 setzen:  ___',['preise["Tee"]=6'],'preise["Tee"] = 6'],
+['Text und Zahl verbinden:  "Note: " + ___',['str(5)'],'str(5)']
+];
+const norm=x=>x.replace(/'/g,'"').replace(/\s+/g,'').replace(/df\.(Gender|Team|Salary|Name|Year|Actor|Director|Weight)\b/g,'df["$1"]').replace(/100_000/g,'100000').replace(/sort_values\(by=/g,'sort_values(').replace(/^\((.*)\)$/,'$1');
+const lst=store.get('luecken',{});const lt=document.getElementById('lt');
+function ldraw(){lt.innerHTML=L.map((l,i)=>{const v=lst[i]||'';const ok=v&&l[1].map(norm).includes(norm(v));return `<div class="li ${v?(ok?'ok':'bad'):''}" data-i="${i}"><label for="l${i}"><b>${i+1}.</b> ${esc(l[0]).replace('___','<b class="pk">___</b>')}</label><div class="row3"><input id="l${i}" value="${esc(v)}" spellcheck="false" autocomplete="off" autocapitalize="off"><button class="btn" type="button" data-a="chk">Prüfen</button><button class="btn ghost" type="button" data-a="show">Lösung</button></div><div class="fb" aria-live="polite">${v?(ok?'✓ Richtig.':'✗ Noch nicht. Klammern, Anführungszeichen und Namen prüfen.'):''}</div></div>`}).join('');
+const n=L.filter((l,i)=>lst[i]&&l[1].map(norm).includes(norm(lst[i]))).length;document.getElementById('lstat').textContent=`${n} / ${L.length} richtig`}
+function lcheck(el){const i=+el.dataset.i;lst[i]=el.querySelector('input').value;store.set('luecken',lst);ldraw();document.getElementById('l'+i).focus()}
+lt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const el=b.closest('.li');if(b.dataset.a==='chk')lcheck(el);else{el.querySelector('.fb').innerHTML='Lösung: <code>'+esc(L[+el.dataset.i][2])+'</code>'}});
+lt.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();lcheck(e.target.closest('.li'))}});
+document.getElementById('lreset').addEventListener('click',()=>{for(const k in lst)delete lst[k];store.set('luecken',lst);ldraw()});
+ldraw();
+
+/* quiz */
+const Q=[
+
+['list(range(1, 4))','Ergebnis?',['[1, 2, 3]','[1, 2, 3, 4]','[0, 1, 2, 3]','[2, 3, 4]'],0,'Start 1 dabei, Stop 4 nicht.'],
+['"  Aarau ".strip().upper()','Ergebnis?',["'AARAU'","'  AARAU '","'Aarau'","'aarau'"],0,'strip entfernt die Leerzeichen am Rand, upper macht alles gross.'],
+['noten = {"Bob": 4}\nnoten["Bob"] = 4.8\nlen(noten)','Ergebnis?',['1','2','4.8','Fehler'],0,'Gleicher Schlüssel: der Wert wird ersetzt, kein neuer Eintrag.'],
+['namen = ["Ada", "Ben", "Cleo"]\nx = namen.pop()\nx','Ergebnis?',["'Cleo'","'Ada'","None","['Ada', 'Ben']"],0,'pop entfernt das letzte Element und gibt es zurück.'],
+['s = pd.Series([2, 3, 4])\ns.prod()','Ergebnis?',['24','9','3.0','[2, 3, 4]'],0,'prod multipliziert: 2 · 3 · 4.'],
+['df_bond["Actor"].value_counts()["Daniel Craig"]','Ergebnis?',['5','4','7','KeyError'],0,'Craig spielte in 5 Filmen der Liste.'],
+['len(df_bond[df_bond["Year"] > 2000])','Ergebnis?',['6','5','7','27'],0,'2002, 2006, 2008, 2012, 2015, 2021.'],
+['df.dropna(subset=["Salary"])','Was passiert?',['Zeilen ohne Salary werden im Ergebnis entfernt','Spalte Salary wird gelöscht','Alle NaN werden 0','df wird direkt verändert'],0,'Ein neuer DataFrame ohne diese Zeilen. df selbst bleibt gleich.'],
+['for i in range(3):\n    total = 0\n    total += i\ntotal','Ergebnis?',['2','3','0','6'],0,'total wird in jedem Durchlauf auf 0 gesetzt. Am Schluss bleibt 0 + 2.'],
+['print(4 + 3)\n5 * 1\n6 - 2','Was steht unter der Zelle?',['7\n4','4','7','7\n5\n4'],0,'print gibt 7 aus. Danach wird nur der letzte Ausdruck automatisch angezeigt: 4.'],
+['x = 10\nx = x // 3 + x % 3\nx','Wert von x?',['4','3','4.33','2'],0,'10 // 3 = 3, 10 % 3 = 1, zusammen 4.'],
+['def f(a):\n    print(a * 2)\n\nr = f(5)\nr','Was zeigt die letzte Zeile <code>r</code>?',['nichts (None)','10','5','Fehler'],0,'f druckt 10, gibt aber nichts zurück. r ist None, und None wird nicht angezeigt.'],
+['note = 5.5\nif note >= 4:\n    t = "bestanden"\nelif note >= 5.5:\n    t = "sehr gut"\nt','Wert von t?',['"bestanden"','"sehr gut"','beide','Fehler'],0,'Der erste passende Zweig gewinnt. Darum die strengste Bedingung zuerst.'],
+['l = ["a", "b", "c", "d", "e"]\nl[1:3]','Ergebnis?',['[\'b\', \'c\']','[\'b\', \'c\', \'d\']','[\'a\', \'b\', \'c\']','\'b\''],0,'Start 1 dabei, Stop 3 nicht.'],
+['l = [1, 2, 3]\nl = l.append(4)\nl','Was ist l?',['None','[1, 2, 3, 4]','[4]','Fehler'],0,'append verändert die Liste direkt und gibt None zurück. Die Zuweisung überschreibt l mit None.'],
+['s = pd.Series({"Mo": 5, "Di": 3, "Mi": 8})\ns.iloc[1]','Ergebnis?',['3','5','8','KeyError'],0,'Position 1 = zweiter Wert = Di = 3.'],
+['df.shape','Bei 591 Spielern und 7 Spalten?',['(591, 7)','(7, 591)','591','4137'],0,'shape ist (Zeilen, Spalten).'],
+['df[df["Team"] == "Legal" and df["Salary"] > 90000]','Was passiert?',['ValueError','Gefilterte Tabelle','SyntaxError','Leere Tabelle'],0,'and kann keine ganze Series auswerten. Richtig: (…) & (…).'],
+['df_bond[df_bond["Year"].between(1995, 1999)]','Bond-Filme 1995, 1997, 1999: wie viele Zeilen?',['3','2','1','0'],0,'between schliesst beide Grenzen ein.'],
+['df["Name", "Salary"]','Zwei Spalten wählen: was passiert?',['KeyError','DataFrame mit 2 Spalten','Series','Tuple'],0,'Für mehrere Spalten braucht es eine Liste: df[["Name", "Salary"]].'],
+['t = df.sort_values("Weight", ascending=False)\nt["Name"].loc[0]','Gibt das den schwersten Spieler?',['Nein, iloc[0] wäre richtig','Ja','Fehler','Nur wenn kein NaN'],0,'loc[0] sucht das Label 0, also den Spieler, der ursprünglich in Zeile 0 stand.'],
+['df.isna().any()','Was ist das Ergebnis?',['Eine Series: True/False pro Spalte','Ein einziger Wahrheitswert','Die Zeilen mit NaN','Anzahl NaN'],0,'Einmal any() pro Spalte. Zweimal any() für die ganze Tabelle.'],
+['df.loc[df["Team"] == "Sales", ["Name", "Salary"]]','Was liefert der Ausdruck?',['Sales-Zeilen, nur Name und Salary','Alle Zeilen, nur 2 Spalten','Nur die Spalte Team','Fehler wegen Komma'],0,'Vor dem Komma Zeilenfilter, danach Spaltenliste.']
+];
+const qz=document.getElementById('qz');let ans={};
+function sh(a,seed){const r=a.map((x,i)=>[x,i]);let s=seed+7;for(let i=r.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[r[i],r[j]]=[r[j],r[i]]}return r}
+function qdraw(){qz.innerHTML=Q.map((q,k)=>`<div class="qq ${ans[k]!=null?'done':''}" data-k="${k}"><b>${k+1}. ${q[1]}</b><pre><code>${esc(q[0])}</code></pre><div class="opts">${sh(q[2],k).map(([o,i])=>`<button type="button" class="op ${ans[k]!=null?(i===q[3]?'r':(ans[k]===i?'w':'')):''}" data-i="${i}" ${ans[k]!=null?'disabled':''}>${esc(o).replace(/\n/g,'<br>')}</button>`).join('')}</div><div class="ex">${q[4]}</div></div>`).join('');
+const n=Object.keys(ans).length,r=Object.entries(ans).filter(([k,v])=>Q[k][3]===v).length;document.getElementById('sc').textContent=`${r} / ${n} richtig · ${Q.length-n} offen`}
+qz.addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;const k=+b.closest('.qq').dataset.k;if(ans[k]!=null)return;ans[k]=+b.dataset.i;qdraw()});
+document.getElementById('qreset').addEventListener('click',()=>{ans={};qdraw()});
+qdraw();
+}
+</script>
+</body>
+</html>
